@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="title" content="Dyn3D-Drive: Refining VLA Driving Plans with Dynamic Spatial Encodings">
+  <meta name="description" content="Dyn3D-Drive extends the 3D spatial encodings of driving VLAs to scene dynamics over time, so the VLA refines its own trajectories in a shared dynamic 3D space.">
+  <meta name="keywords" content="Autonomous Driving, Vision-Language-Action Model, Positional Encoding, Trajectory Refinement, NAVSIM, Bench2Drive">
+  <meta name="author" content="Zhenghao Zhang, Peizheng Li, Xiangzhong Liu, Yutong Yang, Qianru Li, Hang Yu, Xuefei Wang, Julian Wiederer, Andreas Geiger, Hao Shen, Andreas Zell">
+  <meta name="robots" content="index, follow">
+  <meta name="google-site-verification" content="RcIQtPohAea91-UAzQi0YX40fzKXc1whLjTRyGKyRFQ" />
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Dyn3D-Drive">
+  <meta property="og:title" content="Dyn3D-Drive: Refining VLA Driving Plans with Dynamic Spatial Encodings">
+  <meta property="og:description" content="Dyn3D-Drive extends the 3D spatial encodings of driving VLAs to scene dynamics over time, so the VLA refines its own trajectories in a shared dynamic 3D space.">
+  <meta property="og:url" content="https://zhenghao2519.github.io/Dyn3D-Drive_Page">
+  <meta property="og:image" content="https://zhenghao2519.github.io/Dyn3D-Drive_Page/static/images/teaser.png">
+  <meta property="og:image:alt" content="Dyn3D-Drive teaser: static 3D space versus dynamic 3D space">
+
+  <meta name="citation_title" content="Dyn3D-Drive: Refining VLA Driving Plans with Dynamic Spatial Encodings">
+  <meta name="citation_author" content="Zhang, Zhenghao">
+  <meta name="citation_author" content="Li, Peizheng">
+  <meta name="citation_author" content="Liu, Xiangzhong">
+  <meta name="citation_author" content="Yang, Yutong">
+  <meta name="citation_author" content="Li, Qianru">
+  <meta name="citation_author" content="Yu, Hang">
+  <meta name="citation_author" content="Wang, Xuefei">
+  <meta name="citation_author" content="Wiederer, Julian">
+  <meta name="citation_author" content="Geiger, Andreas">
+  <meta name="citation_author" content="Shen, Hao">
+  <meta name="citation_author" content="Zell, Andreas">
+  <meta name="citation_publication_date" content="2026">
+
+  <meta name="theme-color" content="#4D9900">
+
+  <title>Dyn3D-Drive: Refining VLA Driving Plans with Dynamic Spatial Encodings</title>
+
+  <link rel="icon" type="image/png" href="static/images/favicon.png">
+  <link rel="apple-touch-icon" href="static/images/icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bulma/0.9.1/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <link rel="stylesheet" href="static/css/dyn3d.css">
+
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/js/all.min.js"></script>
+  <script defer src="static/js/page.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script defer src="static/js/scene3d.js"></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "headline": "Dyn3D-Drive: Refining VLA Driving Plans with Dynamic Spatial Encodings",
+    "author": [
+      {"@type": "Person", "name": "Zhenghao Zhang"},
+      {"@type": "Person", "name": "Peizheng Li"},
+      {"@type": "Person", "name": "Xiangzhong Liu"},
+      {"@type": "Person", "name": "Yutong Yang"},
+      {"@type": "Person", "name": "Qianru Li"},
+      {"@type": "Person", "name": "Hang Yu"},
+      {"@type": "Person", "name": "Xuefei Wang"},
+      {"@type": "Person", "name": "Julian Wiederer"},
+      {"@type": "Person", "name": "Andreas Geiger"},
+      {"@type": "Person", "name": "Hao Shen"},
+      {"@type": "Person", "name": "Andreas Zell"}
+    ],
+    "datePublished": "2026",
+    "url": "https://zhenghao2519.github.io/Dyn3D-Drive_Page",
+    "image": "https://zhenghao2519.github.io/Dyn3D-Drive_Page/static/images/teaser.png",
+    "keywords": ["Autonomous Driving", "Vision-Language-Action Model", "Positional Encoding", "Trajectory Refinement"]
+  }
+  </script>
+</head>
+<body>
+
+  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <div class="more-works-container">
+    <button class="more-works-btn" onclick="toggleMoreWorks()" title="More works from our lab">
+      <i class="fas fa-flask"></i>
+      More Works
+      <i class="fas fa-chevron-down dropdown-arrow"></i>
+    </button>
+    <div class="more-works-dropdown" id="moreWorksDropdown">
+      <div class="dropdown-header">
+        <h4>More Works from Our Lab</h4>
+        <button class="close-btn" onclick="toggleMoreWorks()" aria-label="Close">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="works-list">
+        <a href="https://zhenghao2519.github.io/SpaceDrive_Page/" class="work-item" target="_blank">
+          <div class="work-info">
+            <h5>SpaceDrive: Infusing Spatial Awareness into VLM-based Autonomous Driving</h5>
+            <p></p>
+            <span class="work-venue">CVPR 2026</span>
+          </div>
+          <i class="fas fa-external-link-alt"></i>
+        </a>
+        <a href="https://edwardleelpz.github.io/AGO_Page/" class="work-item" target="_blank">
+          <div class="work-info">
+            <h5>AGO: Adaptive Grounding for Open World 3D Occupancy Prediction</h5>
+            <p></p>
+            <span class="work-venue">ICCV 2025</span>
+          </div>
+          <i class="fas fa-external-link-alt"></i>
+        </a>
+        <a href="https://www.bmva-archive.org.uk/bmvc/2026/assets/papers/00203.pdf" class="work-item" target="_blank">
+          <div class="work-info">
+            <h5>TQD-Track: Temporal Query Denoising for 3D Multi-Object Tracking</h5>
+            <p></p>
+            <span class="work-venue">BMVC 2026</span>
+          </div>
+          <i class="fas fa-external-link-alt"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-content">
+
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-1 publication-title">
+              <img src="static/images/icon.png" alt="" class="title-icon"><span class="dyn-name">Dyn3D-Drive</span>: Refining VLA Driving Plans with Dynamic Spatial Encodings
+            </h1>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block"><a href="https://zhenghao2519.github.io/" target="_blank">Zhenghao Zhang</a><sup>*1,2</sup>,</span>
+              <span class="author-block"><a href="https://edwardleelpz.github.io/" target="_blank">Peizheng Li</a><sup>*1,3</sup>,</span>
+              <span class="author-block"><a href="https://scholar.google.com/citations?user=HXn2YLsAAAAJ&hl=en&oi=sra" target="_blank">Xiangzhong Liu</a><sup>*2</sup>,</span>
+              <span class="author-block"><a href="https://scholar.google.com/citations?hl=en&user=kg9OvU0AAAAJ" target="_blank">Yutong Yang</a><sup>1,4</sup>,</span>
+              <span class="author-block"><a href="https://scholar.google.com/citations?user=w63MkEcAAAAJ&hl=zh-CN" target="_blank">Qianru Li</a><sup>2</sup>,</span>
+              <span class="author-block"><a href="https://scholar.google.com/citations?hl=en&user=yEY9n1EAAAAJ" target="_blank">Hang Yu</a><sup>1,5</sup>,</span>
+              <span class="author-block"><a href="https://scholar.google.com/citations?user=0341fRsAAAAJ&hl=zh-CN" target="_blank">Xuefei Wang</a><sup>6</sup>,</span>
+              <span class="author-block"><a href="https://scholar.google.com/citations?user=YRAtWesAAAAJ&hl=en&oi=ao" target="_blank">Julian Wiederer</a><sup>1</sup>,</span>
+              <span class="author-block"><a href="https://www.cvlibs.net/" target="_blank">Andreas Geiger</a><sup>3,7</sup>,</span>
+              <span class="author-block"><a href="https://scholar.google.com/citations?user=Kce9W-8AAAAJ&hl=en" target="_blank">Hao Shen</a><sup>2</sup>,</span>
+              <span class="author-block"><a href="https://uni-tuebingen.de/fakultaeten/mathematisch-naturwissenschaftliche-fakultaet/fachbereiche/informatik/lehrstuehle/kognitive-systeme/the-chair/staff/prof-dr-andreas-zell/" target="_blank">Andreas Zell</a><sup>3</sup></span>
+            </div>
+            <div class="is-size-5 publication-authors affiliations">
+              <span class="author-block"><sup>1</sup>Mercedes-Benz AG&nbsp; <sup>2</sup>Technical University of Munich&nbsp; <sup>3</sup>University of Tübingen&nbsp; <sup>4</sup>University of Stuttgart</span><br>
+              <span class="author-block"><sup>5</sup>Karlsruhe Institute of Technology&nbsp; <sup>6</sup>RWTH Aachen University&nbsp; <sup>7</sup>Tübingen AI Center</span><br>
+              <span class="author-block"><sup>*</sup><small>Equal contribution</small></span>
+            </div>
+            <div class="column has-text-centered">
+              <div class="publication-links">
+                <span class="link-block">
+                  <a class="external-link button is-normal is-rounded is-dark is-disabled-link" aria-disabled="true" title="Coming soon">
+                    <span class="icon"><i class="ai ai-arxiv"></i></span>
+                    <span>arXiv (coming soon)</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="https://github.com/zhenghao2519/Dyn3D-Drive" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon"><i class="fab fa-github"></i></span>
+                    <span>Code</span>
+                  </a>
+                </span>
+                <span class="link-block">
+                  <a href="https://huggingface.co/zhenghao2519/Dyn3D-Drive" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon hf-icon" aria-hidden="true">🤗</span>
+                    <span>Weights</span>
+                  </a>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hero teaser">
+    <div class="container is-max-desktop">
+      <div class="hero-body has-text-centered">
+        <figure>
+          <img src="static/images/teaser.png" alt="Static 3D space versus dynamic 3D space" style="width:100%;">
+          <figcaption class="fig-caption">
+            <b>Iterative trajectory refinement with unified dynamic 3D positional encoding.</b>
+            (a) Existing VLAs encode scene points at their observed 3D positions and predict trajectories in a single forward pass, potentially overlooking future interactions with the environment and causing collisions.
+            (b) Dyn3D-Drive encodes scene points at their present and predicted future positions and re-encodes trajectory waypoints using the same Dyn3D-PE.
+            This shared encoding facilitates interactions between spatiotemporally proximate scene points and waypoints, enabling the VLA to iteratively refine its trajectories over <i>n</i> steps to avoid potential collisions.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+            <p>
+              Recent advances equip vision-language-action models (VLAs) for autonomous driving with 3D spatial representations, supporting geometric reasoning for better trajectory planning in the real world.
+              However, these representations encode each 3D scene point only at its observed static position, whereas planning needs to relate the ego trajectory to the dynamic environment.
+              To bridge this gap, we propose <b>Dyn3D-Drive</b>, a VLA framework extending 3D spatial encodings to capture scene dynamics over time, enabling the model to refine its predicted trajectories within a shared dynamic space.
+              At its core is <b>Dyn3D-PE</b>, a dynamic 3D positional encoding (PE) that concatenates sinusoidal encodings of a sequence of 3D positions in temporal order.
+              We augment each vision token with the Dyn3D-PE of its predicted 3D positions at the present and the future times, and re-encode each output trajectory with the same Dyn3D-PE.
+              Feeding the re-encoded trajectories back to the same VLA turns its one-shot planning into iterative scene-aware refinements.
+              Each trajectory waypoint therefore receives an encoding similar to those of spatiotemporally proximate 3D scene points, guiding their interactions during planning.
+              Extensive experiments demonstrate that Dyn3D-Drive achieves state-of-the-art performance on NAVSIM, with 90.9 EPDMS on navtest and 56.3 EPDMS on navhard.
+              On Bench2Drive, we also achieve a Driving Score of 90.79 and the highest Success Rate of 77.73 among the VLA methods.
+              Code is available at: <a href="https://github.com/zhenghao2519/Dyn3D-Drive" target="_blank">https://github.com/zhenghao2519/Dyn3D-Drive</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Method</h2>
+      <figure>
+        <img src="static/images/overview.png" alt="Dyn3D-Drive overview" style="width:100%;">
+        <figcaption class="fig-caption">
+          <b>Dyn3D-Drive overview.</b>
+          The Dyn3D-PE encoder <i>φ</i> grounds scene tokens in dynamic 3D space (top left) and re-encodes each proposal <i>τ</i><sub><i>i</i></sub><sup><i>n</i></sup> on top of the corresponding proposal query <i>q</i><sub><i>i</i></sub> as a refinement token <i>q̃</i><sub><i>i</i></sub><sup><i>n</i></sup> = <i>q</i><sub><i>i</i></sub> + <i>λ</i><sub>r</sub> <i>φ</i>(<i>τ</i><sub><i>i</i></sub><sup><i>n</i></sup>) (top right).
+          The vision-language model and trajectory decoder map these tokens to refined trajectories, and iterating this refinement for <i>n</i> steps leads to safer final trajectories.
+        </figcaption>
+      </figure>
+      <div class="content method-points">
+        <ul>
+          <li><b>Dynamic 3D scene.</b> Every vision token is lifted to 3D with metric depth and moved along the predicted motion of the object it belongs to (instance masks from YOLOE, per-instance motion from a separate motion predictor). The token carries the Dyn3D-PE of its present and future positions.</li>
+          <li><b>Proposals.</b> The VLA (Qwen3-VL-4B with LoRA) appends 64 learnable query tokens and outputs 64 trajectory proposals in one forward pass, each with 8 waypoints over 4 s.</li>
+          <li><b>Refinement.</b> Each trajectory is re-encoded with the same Dyn3D-PE as one token on top of its query and fed back to the VLA, which outputs the refined trajectory. The step repeats with shared weights; we report the trajectories after 7 steps.</li>
+          <li><b>Selection.</b> A DrivoR-style scorer picks one of the 64 refined trajectories.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-rule">
+
+  <section class="section" id="interactive">
+    <div class="container is-max-widescreen">
+      <h2 class="title is-3 has-text-centered">Driving in a Dynamic 3D Scene</h2>
+      <p class="section-lead">
+        Five NAVSIM navtest scenes. The 3D scene points are the camera views lifted to 3D with metric depth,
+        and points on detected objects move with our predicted motion. Each scene plays the 4&nbsp;s plan of the VLA baseline
+        or of Dyn3D-Drive after 7 refinement steps.
+      </p>
+      <div id="viewer-rollout" class="viewer" data-mode="rollout">
+        <div class="viewer-stage"><div class="viewer-msg">Loading scenes…</div></div>
+      </div>
+
+      <h3 class="title is-4 has-text-centered subsection-title">Refinement Steps</h3>
+      <p class="section-lead">
+        The same scenes at the current frame. Step from the 64 proposals P⁰ through the seven refinement steps.
+      </p>
+      <div id="viewer-steps" class="viewer" data-mode="steps">
+        <div class="viewer-stage"><div class="viewer-msg">Loading scenes…</div></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-rule">
+
+  <section class="section" id="results">
+    <div class="container is-max-widescreen">
+      <h2 class="title is-3 has-text-centered">Quantitative Results</h2>
+<figure class="paper-table" id="tab-navtest">
+<div class="table-scroll"><table>
+<thead><tr><th rowspan="2" class="method">Method</th><th colspan="6" class="grp">navtest PDMS (NAVSIM v1)</th><th colspan="10" class="grp">navtest EPDMS (NAVSIM v2 metric)</th></tr><tr><th>NC</th><th>DAC</th><th>TTC</th><th>C</th><th>EP</th><th class="key">PDMS ↑</th><th>NC</th><th>DAC</th><th>DDC</th><th>TLC</th><th>EP</th><th>TTC</th><th>LK</th><th>HC</th><th>EC</th><th class="key">EPDMS ↑</th></tr></thead>
+<tbody>
+<tr class="group"><td colspan="17">E2E methods</td></tr>
+<tr class=""><td class="method">LTF</td><td>97.4</td><td>92.8</td><td>92.4</td><td>100.0</td><td>79.0</td><td class="key">83.8</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td class="key">--</td></tr>
+<tr class=""><td class="method">DrivoR</td><td>99.0</td><td>98.9</td><td>96.7</td><td>100.0</td><td>90.0</td><td class="key">93.7</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td class="key">--</td></tr>
+<tr class=""><td class="method">DrivoR + TE-Aware</td><td>99.0</td><td>98.7</td><td>96.9</td><td>100.0</td><td><u>90.8</u></td><td class="key"><u>94.4</u></td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td class="key">--</td></tr>
+<tr class=""><td class="method">DriveFuture</td><td>98.8</td><td><u>99.1</u></td><td>95.4</td><td>100.0</td><td>84.2</td><td class="key">90.7</td><td>98.8</td><td><u>99.1</u></td><td>99.6</td><td>99.9</td><td>86.6</td><td>98.4</td><td>96.4</td><td>98.3</td><td>74.8</td><td class="key">89.9</td></tr>
+<tr class=""><td class="method">SparseDriveV2</td><td>98.5</td><td>98.4</td><td>95.0</td><td>99.9</td><td>88.6</td><td class="key">92.0</td><td>98.1</td><td>98.1</td><td><u>99.6</u></td><td><u>99.8</u></td><td><b>91.1</b></td><td>97.3</td><td>96.9</td><td>98.2</td><td>78.4</td><td class="key">90.1</td></tr>
+<tr class="group"><td colspan="17">VLA methods</td></tr>
+<tr class=""><td class="method">ChainFlow-VLA</td><td><u>99.2</u></td><td>99.0</td><td><u>97.2</u></td><td><u>99.9</u></td><td><b>91.9</b></td><td class="key"><b>94.8</b></td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td class="key">--</td></tr>
+<tr class=""><td class="method">ExploreVLA</td><td>98.8</td><td>98.4</td><td>96.5</td><td>99.9</td><td>83.5</td><td class="key">90.4</td><td>98.8</td><td>96.2</td><td>99.6</td><td>99.8</td><td>87.1</td><td>98.2</td><td><b>97.8</b></td><td>98.3</td><td><b>86.8</b></td><td class="key">88.8</td></tr>
+<tr class=""><td class="method">DriveFine</td><td>98.6</td><td>97.9</td><td>95.2</td><td>99.9</td><td>85.5</td><td class="key">90.7</td><td>98.7</td><td>97.3</td><td>99.5</td><td>99.8</td><td><u>88.7</u></td><td>97.8</td><td>97.7</td><td><b>98.4</b></td><td>83.8</td><td class="key">89.7</td></tr>
+<tr class=""><td class="method">CoWorld-VLA</td><td>99.1</td><td>97.0</td><td>96.5</td><td>100.0</td><td>84.0</td><td class="key">90.0</td><td>99.1</td><td>97.0</td><td>99.6</td><td>99.9</td><td>87.8</td><td>98.5</td><td><u>97.7</u></td><td>98.2</td><td><u>86.2</u></td><td class="key">90.0</td></tr>
+<tr class=""><td class="method">DriveIK</td><td>99.1</td><td>97.8</td><td><b>99.1</b></td><td>99.9</td><td>85.4</td><td class="key">92.2</td><td><u>99.2</u></td><td>97.8</td><td>99.5</td><td><b>99.9</b></td><td>88.4</td><td><b>99.2</b></td><td>97.4</td><td>98.2</td><td>81.3</td><td class="key"><u>90.6</u></td></tr>
+<tr class="ours"><td class="method">Dyn3D-Drive <span class="ours-tag">(ours)</span></td><td><b>99.3</b></td><td><b>99.2</b></td><td>97.0</td><td><b>100.0</b></td><td>89.8</td><td class="key">93.9</td><td><b>99.4</b></td><td><b>99.2</b></td><td><b>99.8</b></td><td>99.7</td><td>85.5</td><td><u>98.8</u></td><td>95.2</td><td><u>98.3</u></td><td>83.2</td><td class="key"><b>90.9</b></td></tr>
+</tbody></table></div>
+<figcaption>Comparison on navtest v1 and v2. All methods use camera inputs only. Best results are in <b>bold</b> and second best are <u>underlined</u>. All EPDMS values use the evaluator with the human-filter fix.</figcaption>
+</figure>
+
+<figure class="paper-table" id="tab-navhard">
+<div class="table-scroll"><table>
+<thead><tr><th rowspan="2" class="method">Method</th><th colspan="10" class="grp">Stage 1</th><th colspan="10" class="grp">Stage 2</th><th rowspan="2" class="key">EPDMS ↑</th></tr><tr><th>NC</th><th>DAC</th><th>DDC</th><th>TLC</th><th>EP</th><th>TTC</th><th>LK</th><th>HC</th><th>EC</th><th>EPDMS</th><th>NC</th><th>DAC</th><th>DDC</th><th>TLC</th><th>EP</th><th>TTC</th><th>LK</th><th>HC</th><th>EC</th><th>EPDMS</th></tr></thead>
+<tbody>
+<tr class="group"><td colspan="22">E2E methods</td></tr>
+<tr class=""><td class="method">LTF</td><td>96.2</td><td>79.5</td><td>99.1</td><td>99.5</td><td>84.1</td><td>95.1</td><td>94.2</td><td>97.5</td><td><b>79.1</b></td><td>--</td><td>77.7</td><td>70.2</td><td>84.2</td><td>98.0</td><td>85.1</td><td>75.6</td><td>45.4</td><td>95.7</td><td>75.9</td><td>--</td><td class="key">25.1</td></tr>
+<tr class=""><td class="method">RAP-DINO</td><td>97.1</td><td>94.4</td><td>98.8</td><td>99.8</td><td>83.9</td><td>96.9</td><td>94.7</td><td>96.4</td><td>66.2</td><td>--</td><td>83.2</td><td>83.9</td><td>87.4</td><td>98.0</td><td><u>86.9</u></td><td>80.4</td><td>52.3</td><td>95.2</td><td>52.4</td><td>--</td><td class="key">36.9</td></tr>
+<tr class=""><td class="method">DrivoR</td><td>98.8</td><td>95.1</td><td>98.9</td><td>100.0</td><td>72.6</td><td>98.7</td><td>94.0</td><td>97.6</td><td>73.3</td><td>--</td><td>90.2</td><td>88.4</td><td>91.9</td><td>98.6</td><td>70.0</td><td>88.0</td><td>50.1</td><td>98.5</td><td><u>76.2</u></td><td>--</td><td class="key">48.3</td></tr>
+<tr class=""><td class="method">DrivoR + TE-Aware</td><td>98.9</td><td>94.9</td><td>99.1</td><td>100.0</td><td>75.1</td><td>98.9</td><td>93.9</td><td><u>97.5</u></td><td><u>74.4</u></td><td>--</td><td><u>91.9</u></td><td><u>91.4</u></td><td><b>96.1</b></td><td>99.3</td><td>74.6</td><td>87.5</td><td>56.0</td><td>97.0</td><td><b>78.5</b></td><td>--</td><td class="key">51.8</td></tr>
+<tr class=""><td class="method">DriveFuture</td><td><b>99.8</b></td><td><b>99.8</b></td><td><b>100.0</b></td><td>99.6</td><td><u>85.7</u></td><td><b>99.8</b></td><td><b>98.7</b></td><td>97.6</td><td>66.2</td><td>--</td><td>90.6</td><td>87.5</td><td>94.1</td><td><u>99.1</u></td><td>84.6</td><td>88.8</td><td><b>58.3</b></td><td>93.5</td><td>45.6</td><td>--</td><td class="key"><u>55.5</u></td></tr>
+<tr class="group"><td colspan="22">VLA methods</td></tr>
+<tr class=""><td class="method">DriveFine</td><td>97.6</td><td>90.0</td><td>99.1</td><td>99.3</td><td>84.9</td><td>96.7</td><td><u>97.3</u></td><td>97.6</td><td>72.0</td><td><u>74.4</u></td><td>82.1</td><td>71.3</td><td>84.8</td><td>98.4</td><td><b>88.1</b></td><td>74.3</td><td>47.2</td><td>96.8</td><td>72.8</td><td><u>41.0</u></td><td class="key">--</td></tr>
+<tr class=""><td class="method">DriveVLA-M0</td><td>98.9</td><td>96.2</td><td>99.7</td><td>100.0</td><td>73.8</td><td><u>99.1</u></td><td>94.2</td><td>97.3</td><td>64.4</td><td>--</td><td>91.1</td><td>89.5</td><td>93.1</td><td>98.6</td><td>65.5</td><td>89.2</td><td>52.7</td><td><u>98.6</u></td><td>72.1</td><td>--</td><td class="key">47.0</td></tr>
+<tr class=""><td class="method">IRL-VLA</td><td>98.6</td><td>92.4</td><td><u>99.9</u></td><td><u>99.8</u></td><td><b>91.5</b></td><td>98.7</td><td>95.8</td><td>96.4</td><td>60.9</td><td>--</td><td>91.4</td><td>85.5</td><td>95.1</td><td>98.5</td><td>86.2</td><td><u>89.3</u></td><td><u>56.4</u></td><td>93.7</td><td>55.6</td><td>--</td><td class="key">47.5</td></tr>
+<tr class="ours"><td class="method">Dyn3D-Drive <span class="ours-tag">(ours)</span></td><td><u>98.9</u></td><td><u>98.9</u></td><td>99.6</td><td><b>100.0</b></td><td>74.5</td><td>98.7</td><td>95.1</td><td><b>97.6</b></td><td>69.3</td><td><b>84.8</b></td><td><b>93.3</b></td><td><b>91.6</b></td><td><u>95.3</u></td><td><b>99.3</b></td><td>73.3</td><td><b>90.4</b></td><td>52.5</td><td><b>99.3</b></td><td>70.8</td><td><b>66.1</b></td><td class="key"><b>56.3</b></td></tr>
+</tbody></table></div>
+<figcaption>Comparison on navhard two-stage. All methods use camera inputs only. Marks as above.</figcaption>
+</figure>
+
+<figure class="paper-table" id="tab-b2d">
+<div class="table-scroll"><table>
+<thead><tr><th class="method">Method</th><th class="key">DS ↑</th><th class="key">SR (%) ↑</th></tr></thead>
+<tbody>
+<tr class="group"><td colspan="3">E2E methods</td></tr>
+<tr class=""><td class="method gray">UniAD-Base</td><td class="key gray">45.81</td><td class="key gray">16.36</td></tr>
+<tr class=""><td class="method gray">HiP-AD</td><td class="key gray">86.77</td><td class="key gray">69.09</td></tr>
+<tr class=""><td class="method gray">BevAD-M</td><td class="key gray">88.11</td><td class="key gray">72.73</td></tr>
+<tr class=""><td class="method gray">SparseDriveV2</td><td class="key gray">89.15</td><td class="key gray">70.00</td></tr>
+<tr class=""><td class="method gray">TFv6</td><td class="key gray">91.60</td><td class="key gray">79.50</td></tr>
+<tr class="group"><td colspan="3">VLA methods</td></tr>
+<tr class=""><td class="method">ORION</td><td class="key">77.74</td><td class="key">54.62</td></tr>
+<tr class=""><td class="method">SpaceDrive+</td><td class="key">78.02</td><td class="key">55.11</td></tr>
+<tr class=""><td class="method">SimLingo</td><td class="key">85.07</td><td class="key">67.27</td></tr>
+<tr class=""><td class="method">DynVLA</td><td class="key">88.34</td><td class="key">72.73</td></tr>
+<tr class=""><td class="method">KnowVal</td><td class="key">88.42</td><td class="key">69.03</td></tr>
+<tr class=""><td class="method">AutoMoT+</td><td class="key">89.42</td><td class="key">74.09</td></tr>
+<tr class=""><td class="method">LinkVLA</td><td class="key"><b>91.01</b></td><td class="key"><u>74.55</u></td></tr>
+<tr class="ours"><td class="method">Dyn3D-Drive <span class="ours-tag">(ours)</span></td><td class="key"><u>90.79</u></td><td class="key"><b>77.73</b></td></tr>
+</tbody></table></div>
+<figcaption>Comparison on closed-loop Bench2Drive. DS: Driving Score; SR: Success Rate. All methods are camera only. Gray: E2E methods, shown for reference and not ranked.</figcaption>
+</figure>
+
+<figure class="paper-table" id="tab-nuscenes">
+<div class="table-scroll"><table>
+<thead><tr><th rowspan="3" class="method">Method</th><th rowspan="3">Ego</th><th colspan="4" rowspan="2" class="grp">L2 (m) ↓</th><th colspan="8" class="grp">Collision (%) ↓</th><th colspan="4" rowspan="2" class="grp">Intersection (%) ↓</th></tr><tr><th colspan="4" class="grp">BEV-Planner metric</th><th colspan="4" class="grp">ST-P3 metric</th></tr><tr><th>1s</th><th>2s</th><th>3s</th><th class="key">Avg.</th><th>1s</th><th>2s</th><th>3s</th><th class="key">Avg.</th><th>1s</th><th>2s</th><th>3s</th><th class="key">Avg.</th><th>1s</th><th>2s</th><th>3s</th><th class="key">Avg.</th></tr></thead>
+<tbody>
+<tr class="group"><td colspan="18">E2E methods</td></tr>
+<tr class=""><td class="method">ST-P3</td><td>✗</td><td>1.33</td><td>2.11</td><td>2.90</td><td class="key">2.11</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td>0.23</td><td>0.62</td><td>1.27</td><td class="key">0.71</td><td>--</td><td>--</td><td>--</td><td class="key">--</td></tr>
+<tr class=""><td class="method">UniAD (official model)</td><td>△</td><td>0.35</td><td>0.63</td><td>0.99</td><td class="key">0.66</td><td>0.16</td><td>0.43</td><td>1.27</td><td class="key">0.62</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td>0.21</td><td>1.32</td><td>3.63</td><td class="key">1.72</td></tr>
+<tr class=""><td class="method">UniAD (+ ego status in planner)</td><td>✓</td><td>0.20</td><td>0.42</td><td>0.75</td><td class="key">0.46</td><td><u>0.02</u></td><td>0.25</td><td>0.84</td><td class="key">0.37</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td><u>0.20</u></td><td>1.33</td><td>3.24</td><td class="key">1.59</td></tr>
+<tr class=""><td class="method">VAD-Base</td><td>✓</td><td>0.17</td><td>0.34</td><td>0.60</td><td class="key">0.37</td><td>0.04</td><td>0.27</td><td>0.67</td><td class="key">0.33</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td>0.21</td><td>2.13</td><td>5.06</td><td class="key">2.47</td></tr>
+<tr class=""><td class="method">BEV-Planner</td><td>✗</td><td>0.30</td><td>0.52</td><td>0.83</td><td class="key">0.55</td><td>0.10</td><td>0.37</td><td>1.30</td><td class="key">0.59</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td>0.78</td><td>3.79</td><td>8.22</td><td class="key">4.26</td></tr>
+<tr class=""><td class="method">BEV-Planner++</td><td>✓</td><td>0.16</td><td>0.32</td><td>0.57</td><td class="key">0.35</td><td><b>0.00</b></td><td>0.29</td><td>0.73</td><td class="key">0.34</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td>0.35</td><td>2.62</td><td>6.51</td><td class="key">3.16</td></tr>
+<tr class=""><td class="method">UAD</td><td>✓</td><td><b>0.13</b></td><td>0.28</td><td><u>0.48</u></td><td class="key"><u>0.30</u></td><td><b>0.00</b></td><td><u>0.12</u></td><td>0.55</td><td class="key"><u>0.22</u></td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td><b>0.10</b></td><td><u>0.80</u></td><td><u>2.48</u></td><td class="key"><u>1.13</u></td></tr>
+<tr class="group"><td colspan="18">VLA methods</td></tr>
+<tr class=""><td class="method">EMMA</td><td>✓</td><td><u>0.14</u></td><td>0.29</td><td>0.54</td><td class="key">0.32</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td>--</td><td>--</td><td>--</td><td class="key">--</td></tr>
+<tr class=""><td class="method">RDA-Driver</td><td>✓</td><td>0.17</td><td>0.37</td><td>0.69</td><td class="key">0.40</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td><b>0.01</b></td><td><b>0.05</b></td><td>0.26</td><td class="key"><b>0.10</b></td><td>--</td><td>--</td><td>--</td><td class="key">--</td></tr>
+<tr class=""><td class="method">DriveVLM</td><td>✓</td><td>0.18</td><td>0.34</td><td>0.68</td><td class="key">0.40</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td>0.10</td><td>0.22</td><td>0.45</td><td class="key">0.27</td><td>--</td><td>--</td><td>--</td><td class="key">--</td></tr>
+<tr class=""><td class="method">OmniDrive (Omni-Q)</td><td>✗</td><td>1.15</td><td>1.96</td><td>2.84</td><td class="key">1.98</td><td>0.80</td><td>3.12</td><td>7.46</td><td class="key">3.79</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td>1.66</td><td>3.86</td><td>8.26</td><td class="key">4.59</td></tr>
+<tr class=""><td class="method">OmniDrive (Omni-Q++)</td><td>✓</td><td><u>0.14</u></td><td>0.29</td><td>0.55</td><td class="key">0.33</td><td><b>0.00</b></td><td>0.13</td><td>0.78</td><td class="key">0.30</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td>0.56</td><td>2.48</td><td>5.96</td><td class="key">3.00</td></tr>
+<tr class=""><td class="method">SpaceDrive</td><td>✗</td><td>1.06</td><td>1.79</td><td>2.55</td><td class="key">1.80</td><td>0.35</td><td>1.33</td><td>3.97</td><td class="key">1.88</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td>0.96</td><td>3.38</td><td>8.28</td><td class="key">4.21</td></tr>
+<tr class=""><td class="method">SpaceDrive+</td><td>✓</td><td>0.15</td><td>0.29</td><td>0.51</td><td class="key">0.32</td><td>0.04</td><td>0.18</td><td><u>0.49</u></td><td class="key">0.23</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td>0.22</td><td><u>0.80</u></td><td>2.79</td><td class="key">1.27</td></tr>
+<tr class=""><td class="method">GPVL</td><td>△</td><td>0.21</td><td>0.39</td><td>0.69</td><td class="key">0.43</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td>0.07</td><td>0.09</td><td>0.27</td><td class="key"><u>0.14</u></td><td>--</td><td>--</td><td>--</td><td class="key">--</td></tr>
+<tr class=""><td class="method">OpenDriveVLA-3B</td><td>✓</td><td><u>0.14</u></td><td>0.30</td><td>0.55</td><td class="key">0.33</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td><u>0.02</u></td><td>0.07</td><td>0.22</td><td class="key"><b>0.10</b></td><td>--</td><td>--</td><td>--</td><td class="key">--</td></tr>
+<tr class=""><td class="method">Impromptu VLA (3B)</td><td>✓</td><td><b>0.13</b></td><td><u>0.27</u></td><td>0.52</td><td class="key"><u>0.30</u></td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td>--</td><td>--</td><td>--</td><td class="key">--</td></tr>
+<tr class=""><td class="method">AutoVLA</td><td>✓</td><td>0.21</td><td>0.38</td><td>0.60</td><td class="key">0.40</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td>0.13</td><td>0.18</td><td>0.28</td><td class="key">0.20</td><td>--</td><td>--</td><td>--</td><td class="key">--</td></tr>
+<tr class=""><td class="method">FSDrive</td><td>△</td><td>0.28</td><td>0.52</td><td>0.80</td><td class="key">0.53</td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td>0.06</td><td>0.13</td><td>0.32</td><td class="key">0.17</td><td>--</td><td>--</td><td>--</td><td class="key">--</td></tr>
+<tr class=""><td class="method">FSDrive (+ ego status)</td><td>✓</td><td><u>0.14</u></td><td><b>0.25</b></td><td><b>0.46</b></td><td class="key"><b>0.28</b></td><td>--</td><td>--</td><td>--</td><td class="key">--</td><td>0.03</td><td><u>0.06</u></td><td><u>0.21</u></td><td class="key"><b>0.10</b></td><td>--</td><td>--</td><td>--</td><td class="key">--</td></tr>
+<tr class="ours"><td class="method">Dyn3D-Drive <span class="ours-tag">(ours, no ego status)</span></td><td>✗</td><td>0.98</td><td>1.64</td><td>2.32</td><td class="key">1.65</td><td>0.27</td><td>1.72</td><td>4.47</td><td class="key">2.16</td><td>0.18</td><td>0.72</td><td>1.68</td><td class="key">0.86</td><td>0.55</td><td>1.52</td><td>3.99</td><td class="key">2.02</td></tr>
+<tr class="ours"><td class="method">Dyn3D-Drive <span class="ours-tag">(ours)</span></td><td>✓</td><td>0.15</td><td>0.28</td><td>0.49</td><td class="key"><u>0.30</u></td><td><b>0.00</b></td><td><b>0.10</b></td><td><b>0.45</b></td><td class="key"><b>0.18</b></td><td>0.05</td><td>0.10</td><td><b>0.16</b></td><td class="key"><b>0.10</b></td><td>0.23</td><td><b>0.64</b></td><td><b>2.01</b></td><td class="key"><b>0.96</b></td></tr>
+</tbody></table></div>
+<figcaption>Open-loop planning on nuScenes. All methods use camera inputs only. Each collision rate is listed under the metric that produced it. Intersection: road-boundary intersection rate, BEV-Planner metric. Ego: ego status in the planner (✓), only the CAN-bus state in the BEV features or the past ego trajectory in the prompt (△), or none (✗). Best results are in <b>bold</b> and second best are <u>underlined</u>.</figcaption>
+</figure>
+    </div>
+  </section>
+
+  <hr class="section-rule">
+
+  <section class="section" id="bench2drive">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Closed-Loop Driving on Bench2Drive</h2>
+      <div class="video-grid">
+        <figure>
+          <video autoplay muted loop playsinline controls preload="metadata"><source src="static/videos/b2d_accident_two_ways.mp4" type="video/mp4"></video>
+          <figcaption>Accident on a two-way road</figcaption>
+        </figure>
+        <figure>
+          <video autoplay muted loop playsinline controls preload="metadata"><source src="static/videos/b2d_highway_cut_in.mp4" type="video/mp4"></video>
+          <figcaption>Highway cut-in</figcaption>
+        </figure>
+        <figure>
+          <video autoplay muted loop playsinline controls preload="metadata"><source src="static/videos/b2d_pedestrian_crossing.mp4" type="video/mp4"></video>
+          <figcaption>Pedestrian crossing</figcaption>
+        </figure>
+        <figure>
+          <video autoplay muted loop playsinline controls preload="metadata"><source src="static/videos/b2d_red_light_runner.mp4" type="video/mp4"></video>
+          <figcaption>Red-light runner</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-rule">
+
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <div class="bibtex-header">
+        <h2 class="title">BibTeX</h2>
+        <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+          <i class="fas fa-copy"></i>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
+      <pre id="bibtex-code"><code>@misc{zhang2026dyn3ddrive,
+  title  = {{Dyn3D-Drive}: Refining {VLA} Driving Plans with Dynamic Spatial Encodings},
+  author = {Zhang, Zhenghao and Li, Peizheng and Liu, Xiangzhong and Yang, Yutong and Li, Qianru and Yu, Hang and
+            Wang, Xuefei and Wiederer, Julian and Geiger, Andreas and Shen, Hao and Zell, Andreas},
+  year   = {2026}
+}</code></pre>
+    </div>
+  </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content">
+            <p>
+              This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+              You are free to borrow the source code of this website, we just ask that you link back to this page in the footer.<br>
+              This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
